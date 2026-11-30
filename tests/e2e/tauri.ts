@@ -350,6 +350,16 @@ export async function go(page: Page, label: string | RegExp) {
 }
 
 /**
+ * Abre um assunto da Criar (#332): o quadro da vitrine (que abre primeiro) ou, já dentro de um assunto, o chip da categoria.
+ * Ex.: topic(page, "Cozinha"), topic(page, "Ferramentas"), topic(page, "Ver tudo").
+ */
+export async function topic(page: Page, name: string) {
+  const chips = page.getByRole("group", { name: "Categoria" });
+  if (await chips.isVisible()) return chips.getByRole("button", { name, exact: true }).click();
+  await page.locator(".create-topics button", { has: page.locator("strong", { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }) }).click();
+}
+
+/**
  * Abre um modelo pronto pela Criar (#250): busca, e clica no cartão cujo título combina com `name`.
  * Sem a busca à vista (está num editor ou noutra tela), volta para a Criar antes.
  */

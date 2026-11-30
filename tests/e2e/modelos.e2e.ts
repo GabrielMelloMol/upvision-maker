@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
-import { expect, go, openApp, openProduct, pickModel as pickModelBy, test, toastWith } from "./tauri";
+import { expect, go, openApp, openProduct, pickModel as pickModelBy, test, toastWith, topic } from "./tauri";
 
 /** Acha o modelo pela busca (a galeria mostra uma categoria por vez). */
 async function pickModel(page: Page, name: string) {
@@ -89,7 +89,7 @@ test("Criar: categorias mostram os produtos; a variação escolhe o modelo (#141
   void tauri;
   await openApp(page);
   await go(page, "Criar");
-  await page.getByRole("group", { name: "Categoria" }).getByRole("button", { name: "Cozinha" }).click();
+  await topic(page, "Cozinha");
   const cards = page.locator(".create-products a strong");
   await expect(cards.filter({ hasText: /^Cortadores e formas$/ })).toBeVisible();
   await expect(cards.filter({ hasText: /^Placa de balcão$/ })).toHaveCount(0);

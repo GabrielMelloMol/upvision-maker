@@ -1,6 +1,6 @@
 import { Award, Bot, Container, Gift, Stamp as StampIcon, Calculator as CalcIcon, Cookie, Cylinder, KeyRound, Layers, House, ImageUp, Package, Palette, Printer, Settings, ShoppingBag, Users, Building2, ClipboardList, FileText, LayoutDashboard, LineChart, Receipt, QrCode as QrIcon, Scissors, Split, Puzzle, MailOpen, SquareSplitHorizontal, Brush, BookOpenText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { PenTool, ShieldCheck, Boxes, Braces, FolderOpen, ChartNoAxesColumn, Globe, Grid3x3, LayoutGrid, Shapes, Sparkle, Sun, Tag, Sticker, Wallet, Feather, Ruler } from "lucide-react";
+import { Crop, PenTool, ShieldCheck, Boxes, Braces, FolderOpen, ChartNoAxesColumn, Globe, Grid3x3, LayoutGrid, Shapes, Sparkle, Sun, Tag, Sticker, Wallet, Feather, Ruler } from "lucide-react";
 import { lazy, type ReactNode } from "react";
 import Home from "./pages/Home";
 
@@ -102,7 +102,7 @@ const ALL: PageDef[] = [
   { id: "protect", section: "create", label: "Certificado de autoria", group: "Ferramentas", icon: ShieldCheck, blurb: "Certificado em PDF com hash e QR; confere o arquivo offline.", render: () => <Protect /> },
   { id: "colorsplit", section: "create", label: "Separar as cores de um arquivo", group: "Ferramentas", icon: Split, blurb: "3MF colorido vira uma peça por cor.", render: () => <ColorSplit /> },
   { id: "owndecal", section: "create", label: "Nome ou logo na peça", group: "Ferramentas", icon: Sticker, blurb: "Nome ou logo em qualquer superfície, curva ou plana.", render: () => <OwnDecal /> },
-  { id: "partialcut", section: "create", label: "Cortar um pedaço com encaixe", group: "Ferramentas", icon: Scissors, blurb: "Corta só um pedaço do STL ou 3MF, dentro de uma caixa, com pino de encaixe.", render: () => <PartialCut /> },
+  { id: "partialcut", section: "create", label: "Cortar um pedaço com encaixe", group: "Ferramentas", icon: Crop, blurb: "Corta só um pedaço do STL ou 3MF, dentro de uma caixa, com pino de encaixe.", render: () => <PartialCut /> },
   { id: "mold", section: "create", label: "Molde a partir de STL", group: "Ferramentas", icon: SquareSplitHorizontal, blurb: "Seu STL vira um molde de duas metades, com pinos, canal de vazamento e respiros.", render: () => <Mold /> },
   { id: "bedcut", section: "create", label: "Dividir peça grande", group: "Ferramentas", icon: Scissors, blurb: "STL grande vira pedaços com encaixe, numerados.", render: () => <BedCut /> },
   { id: "texturize", section: "create", label: "Textura na peça", group: "Ferramentas", icon: Brush, blurb: "Carbono, couro, madeira e mais no seu STL.", render: () => <Texturize /> },

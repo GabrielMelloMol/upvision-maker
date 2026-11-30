@@ -33,6 +33,8 @@ async function openPage(user: ReturnType<typeof userEvent.setup>, p: (typeof PAG
     await screen.findByRole("heading", { name: "Criar", level: 1 });
     if (p.id === "models") {
       await user.clear(screen.getByRole("searchbox", { name: "O que você quer criar?" })); // a Criar lembra a busca anterior
+      const topics = screen.queryByRole("list", { name: "Assuntos" }); // a Criar abre na vitrine de assuntos (#332)
+      if (topics) await user.click(within(topics).getByRole("button", { name: /^Ver tudo/ }));
       await user.click(screen.getAllByRole("link").find((a) => a.getAttribute("href")?.startsWith("#models/"))!);
     } else {
       // ferramenta: pelo nome na busca da Criar (as de produto moram dentro do cartão do produto)
