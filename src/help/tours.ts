@@ -29,8 +29,7 @@ export const TOURS: Tour[] = [
     id: "create",
     steps: [
       { field: "O que você quer criar?", text: "Digite o que quer fazer, por exemplo “chaveiro”, “geladeira” ou “Dia das Mães”.", wait: "input" },
-      { sel: ".create-tabs", text: "Ou escolha a categoria do produto. As ferramentas para quem já tem um STL ou uma imagem ficam na aba Do seu arquivo (e no fim de Tudo)." },
-      { sel: ".create-products", text: "Produtos com foto: cada cartão diz o que resolve e quantos tipos tem. Clique para abrir." },
+      { sel: ".create-products", text: "O que combina aparece em cartões com foto: cada um diz o que resolve e quantos tipos tem. Apague a busca para voltar aos assuntos: cada quadro abre os produtos dele, Ferramentas tem as de arquivo e Ver tudo mostra a lista inteira." },
       { sel: ".create-projects", text: "Meus projetos guarda tudo o que você já fez, para abrir de novo." },
     ],
   },

@@ -29,7 +29,7 @@ test("tour guiado (#158): 1ª visita acende o alvo, Enter/Voltar/Pular, passo in
   await go(page, "Criar");
   await expect(page.getByRole("dialog", { name: /Digite o que quer fazer/ })).toBeVisible({ timeout: 15_000 });
   await page.keyboard.type("chaveiro"); // o foco já está na busca
-  await expect(page.getByRole("dialog", { name: /categoria do produto/ })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /cartões com foto/ })).toBeVisible(); // os resultados da busca (#332)
   await page.keyboard.press("Escape");
   await expect(page.locator(".tour-pop")).toHaveCount(0);
 

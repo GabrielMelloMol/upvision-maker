@@ -28,11 +28,35 @@ test("Criar (#250): produtos com foto primeiro, ferramentas de arquivo em 3 grup
   expect(chaveiro.getByText(/13 tipos/)).toBeInTheDocument();
 });
 
-test("Criar: abas por categoria, 'Do seu arquivo' e 'Não achou?'; nenhuma ferramenta fica só em Tudo", async () => {
+test("Criar (#332): abre numa vitrine de 10 assuntos; o assunto abre a lista dele e '← Todos os assuntos' volta", async () => {
+  setCreateView({ tab: "start", q: "", occasion: null });
   const user = userEvent.setup();
   renderWithApp(<Create go={vi.fn()} />);
-  expect(tabs().getAllByRole("button").map((b) => b.textContent)).toEqual(["Tudo", "Chaveiros", "Placas", "Presentes e lembrancinhas", "Festa e esporte", "Casa e decoração", "Organização e utilidades", "Cozinha", "Do seu arquivo", "Não achou?"]);
-  await user.click(tabs().getByRole("button", { name: "Do seu arquivo" }));
+  const topics = () => within(screen.getByRole("list", { name: "Assuntos" }));
+  const names = topics().getAllByRole("button").map((b) => b.querySelector("strong")!.textContent);
+  expect(names).toEqual(["Chaveiros", "Placas", "Presentes e lembrancinhas", "Festa e esporte", "Casa e decoração", "Organização e utilidades", "Cozinha", "Ferramentas", "Não achou?", "Ver tudo"]);
+  // na vitrine não há cartões de produto, chips de categoria nem filtros: cabe numa tela
+  expect(document.querySelectorAll(".create-products a")).toHaveLength(0);
+  expect(screen.queryByRole("group", { name: "Categoria" })).not.toBeInTheDocument();
+  expect(screen.queryByText(/^Filtros/)).not.toBeInTheDocument();
+  // cada assunto diz quantos modelos ou ferramentas tem
+  expect(topics().getByRole("button", { name: /^Chaveiros/ })).toHaveTextContent(/\d+ modelos/);
+  expect(topics().getByRole("button", { name: /^Ferramentas/ })).toHaveTextContent(`${FILE_TOOL_GROUPS.filter((g) => g.tab === "file").flatMap((g) => g.pages).length} ferramentas`);
+  await user.click(topics().getByRole("button", { name: /^Ferramentas/ }));
+  expect(fileTools().map((a) => a.getAttribute("data-page"))).toEqual(FILE_TOOL_GROUPS.find((g) => g.id === "files")!.pages);
+  expect(tabs().getByRole("button", { name: "Ferramentas" })).toHaveAttribute("aria-pressed", "true");
+  await user.click(screen.getByRole("button", { name: "Todos os assuntos" }));
+  expect(screen.getByRole("list", { name: "Assuntos" })).toBeInTheDocument();
+  // a busca acha de qualquer assunto, até da vitrine
+  await user.type(searchbox(), "anilha");
+  expect(screen.getAllByRole("link").some((a) => a.getAttribute("href") === "#models/gymKeychain")).toBe(true);
+});
+
+test("Criar: chips por categoria, 'Ferramentas', 'Não achou?' e 'Ver tudo'; nenhuma ferramenta fica só em Ver tudo", async () => {
+  const user = userEvent.setup();
+  renderWithApp(<Create go={vi.fn()} />);
+  expect(tabs().getAllByRole("button").map((b) => b.textContent)).toEqual(["Chaveiros", "Placas", "Presentes e lembrancinhas", "Festa e esporte", "Casa e decoração", "Organização e utilidades", "Cozinha", "Ferramentas", "Não achou?", "Ver tudo"]);
+  await user.click(tabs().getByRole("button", { name: "Ferramentas" }));
   expect(fileTools().map((a) => a.getAttribute("data-page"))).toEqual(FILE_TOOL_GROUPS.find((g) => g.id === "files")!.pages);
   await user.click(tabs().getByRole("button", { name: "Não achou?" }));
   expect(within(screen.getByRole("region", { name: "Não achou?" })).getAllByRole("link").map((a) => a.getAttribute("data-page"))).toEqual(["search3d", "ai", "scad"]);

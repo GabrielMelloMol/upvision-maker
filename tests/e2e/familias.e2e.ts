@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, go, openApp, openProduct, pickModel, settleColors, test } from "./tauri";
+import { expect, go, openApp, openProduct, pickModel, settleColors, test, topic } from "./tauri";
 
 /** Criar em famílias (#141, #250): um cartão por família, variação com miniatura, atalhos para as ferramentas e busca pelo nome antigo. */
 const CATEGORIES = ["Chaveiros", "Placas", "Presentes e lembrancinhas", "Festa e esporte", "Casa e decoração", "Organização e utilidades", "Cozinha"];
@@ -9,7 +9,7 @@ test("Criar: as famílias aparecem uma vez cada, divididas pelas abas de categor
   await go(page, "Criar");
   const seen: string[] = [];
   for (const c of CATEGORIES) {
-    await page.getByRole("group", { name: "Categoria" }).getByRole("button", { name: c, exact: true }).click();
+    await topic(page, c);
     const cards = page.locator(".create-products a strong");
     await expect(cards.first()).toBeVisible();
     seen.push(...(await cards.allTextContents()));
@@ -33,13 +33,13 @@ test("busca pelo nome antigo: 'anilha' acha o modelo e abre Chaveiro › Anilha"
 test("atalhos das ferramentas: Chaveiro › Nome em lote abre Chaveiros; Medalha › Redonda abre Medalhas", async ({ page }) => {
   await openApp(page);
   await go(page, "Criar");
-  await page.getByRole("group", { name: "Categoria" }).getByRole("button", { name: "Chaveiros", exact: true }).click();
+  await topic(page, "Chaveiros");
   await openProduct(page, "Chaveiro");
   await page.getByRole("group", { name: "Variação" }).getByRole("button", { name: "Nome em lote" }).click();
   await expect(page.getByRole("heading", { name: "Chaveiros", level: 1 })).toBeVisible();
 
   await go(page, "Criar");
-  await page.getByRole("group", { name: "Categoria" }).getByRole("button", { name: "Festa e esporte" }).click();
+  await topic(page, "Festa e esporte");
   await openProduct(page, "Medalha"); // a família tem 1 modelo: o cartão já abre a ferramenta Redonda
   await expect(page.getByRole("heading", { name: "Medalhas", level: 1 })).toBeVisible();
 });
@@ -55,8 +55,8 @@ for (const scheme of ["light", "dark"] as const)
       await go(page, "Criar");
       let checked = 0;
       for (const c of CATEGORIES) {
-        if (!(await page.getByRole("group", { name: "Categoria" }).isVisible())) await go(page, "Criar");
-        await page.getByRole("group", { name: "Categoria" }).getByRole("button", { name: c, exact: true }).click();
+        if (!(await page.getByRole("heading", { name: "Criar", level: 1 }).isVisible())) await go(page, "Criar");
+        await topic(page, c);
         const cards = page.locator(".create-products a");
         const names = await cards.locator("strong").allTextContents();
         const variantsOf = await cards.evaluateAll((els) => els.map((e) => (e.getAttribute("data-variants") ?? "").split(",").filter(Boolean).length));
