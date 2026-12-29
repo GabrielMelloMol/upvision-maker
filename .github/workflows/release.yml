@@ -18,6 +18,8 @@ jobs:
           - platform: windows-latest
             args: ""
     runs-on: ${{ matrix.platform }}
+    # A chave de assinatura mora neste ambiente: só abre para tag v* e com a aprovação do revisor (#341)
+    environment: release
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
