@@ -62,12 +62,13 @@ Teste um gerador novo com um `ModelDef` falso (veja `src/tools/models/guideModel
 ## Publicar uma versão
 
 1. Crie o repositório `GabrielMelloMol/upvision-maker` no GitHub (o endpoint do updater em `src-tauri/tauri.conf.json` aponta para ele).
-2. Em *Settings → Secrets → Actions*, crie:
-   - `TAURI_SIGNING_PRIVATE_KEY`: conteúdo de `~/.tauri/upvision-maker.key`
-   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: vazio (a chave foi gerada sem senha)
+2. Em *Settings → Environments*, crie o ambiente `release` (só tags `v*`, com revisor obrigatório) e, dentro dele, o segredo (#341):
+   - `TAURI_SIGNING_PRIVATE_KEY`: conteúdo de `~/.tauri/upvision-maker.key`. Nunca o crie como segredo do repositório: qualquer workflow o leria.
+
+   Em *Settings → Secrets → Actions*, crie:
    - `FEEDBACK_URL`, `FEEDBACK_TOKEN` e `FEEDBACK_WHATSAPP` (opcionais): para onde vai o "Sugerir ferramenta". Veja o passo a passo em [`services/feedback-worker/README.md`](../services/feedback-worker/README.md). Sem eles, o app oferece só "Copiar texto" (e WhatsApp, se o número estiver definido). Para testar localmente, crie `.env.local` com as mesmas variáveis prefixadas com `VITE_` (arquivo ignorado pelo git).
 3. Suba a versão em `package.json`, `src-tauri/tauri.conf.json` e `src-tauri/Cargo.toml`, faça commit e `git tag v0.2.0 && git push --tags`.
-4. O workflow `release` gera um *draft* com `.msi`, `.exe`, `.dmg` universal e `latest.json`. Revise e publique: os apps instalados se atualizam sozinhos.
+4. O workflow `release` espera a aprovação do revisor (na página da execução, *Review deployments*) e então gera um *draft* com `.msi`, `.exe`, `.dmg` universal e `latest.json`. Revise e publique: os apps instalados se atualizam sozinhos.
 
 **Guarde uma cópia da chave privada (`~/.tauri/upvision-maker.key`) num cofre de senhas.** Sem ela não dá para publicar atualizações para quem já instalou.
 
