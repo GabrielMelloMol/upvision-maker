@@ -19,8 +19,8 @@ export const ARTICLES: HelpArticle[] = [
     id: "create",
     title: "Criar",
     intro: "Os produtos que você faz, com foto, e as ferramentas de arquivo, num lugar só.",
-    steps: ["Busque pelo que quer fazer ou vender (ex.: chaveiro com nome, placa Pix, topo de bolo) ou escolha uma categoria.", "Clique no produto: cada cartão diz o que resolve e quantos tipos tem.", "Dentro do produto, troque o tipo (ex.: Chaveiro › Anilha) e use Todos os produtos para voltar."],
-    tips: ["Tem um arquivo 3D ou uma imagem sua? Veja a aba Do seu arquivo.", "Ocasiões e Favoritos ficam logo abaixo das categorias.", "Em Filtros, deixe só os modelos que imprimem em 1 cor."],
+    steps: ["Busque pelo que quer fazer ou vender (ex.: chaveiro com nome, placa Pix, topo de bolo) ou escolha um assunto na vitrine.", "Clique no produto: cada cartão diz o que resolve e quantos tipos tem.", "Dentro do produto, troque o tipo (ex.: Chaveiro › Anilha) e use Todos os produtos para voltar."],
+    tips: ["Tem um arquivo 3D ou uma imagem sua? Abra o assunto Ferramentas.", "Ocasiões e Favoritos ficam logo abaixo da busca.", "Em Filtros, deixe só os modelos que imprimem em 1 cor."],
   },
   {
     id: "svg",

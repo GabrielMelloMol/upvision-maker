@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, go, openApp, settleColors, test } from "./tauri";
+import { expect, go, openApp, settleColors, test, topic } from "./tauri";
 
 // #250: Criar com produtos em cartões, abas por categoria, uma galeria só, busca por sinônimo e Início sem a impressora animada.
 const cards = (page: import("@playwright/test").Page) => page.locator(".create-products a");
@@ -21,6 +21,7 @@ test("Início: sem a impressora animada, com busca e atalhos que abrem direto", 
 test("Criar: produtos com foto antes das ferramentas; cada cartão diz o que resolve e quantos tipos tem", async ({ page }) => {
   await openApp(page);
   await go(page, "Criar");
+  await topic(page, "Ver tudo"); // a lista inteira de antes (#332)
   await expect(cards(page).first()).toBeVisible();
   // a 1ª ferramenta vem depois do último produto
   const order = await page.evaluate(() => {
@@ -37,11 +38,11 @@ test("Criar: produtos com foto antes das ferramentas; cada cartão diz o que res
   await expect(page.locator(".create-tools > li")).toHaveCount(14);
 });
 
-test("Criar: nenhuma ferramenta fica só em Tudo; as abas Do seu arquivo e Não achou? têm as suas", async ({ page }) => {
+test("Criar: nenhuma ferramenta fica só em Ver tudo; os assuntos Ferramentas e Não achou? têm as suas", async ({ page }) => {
   await openApp(page);
   await go(page, "Criar");
   const tabs = page.getByRole("group", { name: "Categoria" });
-  await tabs.getByRole("button", { name: "Do seu arquivo" }).click();
+  await topic(page, "Ferramentas");
   await expect(page.locator(".create-tools > li")).toHaveCount(11);
   await expect(page.locator('.create-tools a[data-page="bedcut"]')).toContainText("Dividir peça grande");
   await tabs.getByRole("button", { name: "Não achou?" }).click();
@@ -60,8 +61,8 @@ test("Criar: a busca acha pelo que a pessoa quer vender e o Todos os produtos vo
     await box.fill(q);
     await expect(cards(page).first().or(page.locator(".create-tools a").first())).toContainText(first);
   }
-  await box.fill("");
-  await page.getByRole("group", { name: "Categoria" }).getByRole("button", { name: "Cozinha" }).click();
+  await box.fill(""); // sem busca, volta para a vitrine (#332)
+  await topic(page, "Cozinha");
   await cards(page).filter({ hasText: "Cortadores e formas" }).click();
   await page.getByRole("button", { name: "Todos os produtos" }).click();
   await expect(page.getByRole("group", { name: "Categoria" }).getByRole("button", { name: "Cozinha" })).toHaveAttribute("aria-pressed", "true");
@@ -93,9 +94,13 @@ for (const scheme of ["light", "dark"] as const)
     await audit("Início");
     await go(page, "Criar");
     await expect(page.getByRole("heading", { name: "Criar", level: 1 })).toBeVisible();
-    await expect(cards(page).first()).toBeVisible();
+    await expect(page.locator(".create-topics button").first()).toBeVisible(); // a vitrine de assuntos (#332)
     await settleColors(page);
     await audit("Criar");
+    await topic(page, "Ferramentas");
+    await expect(page.locator(".create-tools a").first()).toBeVisible();
+    await settleColors(page);
+    await audit("Criar · Ferramentas");
     await page.getByRole("searchbox", { name: "O que você quer criar?" }).fill("pix");
     await settleColors(page);
     await audit("Criar com busca");

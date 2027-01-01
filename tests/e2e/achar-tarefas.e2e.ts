@@ -16,17 +16,19 @@ const model = (p: Page, title: string) => p.getByRole("heading", { name: title, 
 const h1 = (p: Page, name: string) => expect(p.getByRole("heading", { name, level: 1 })).toBeVisible();
 const shortcut = (p: Page, name: string) => p.getByRole("button", { name, exact: true }).click();
 const create = (p: Page) => nav(p).getByRole("button", { name: "Criar", exact: true }).click();
+// a Criar abre na vitrine (#332): 1 clique no assunto antes do cartão, mas sem rolar 7 telas até a ferramenta
+const topic = (p: Page, name: string) => p.locator(".create-topics button").filter({ has: p.locator("strong").filter({ hasText: new RegExp(`^${name}$`) }) }).click();
 const card = (p: Page, title: string) => p.locator(".create-products a, .create-tools a").filter({ has: p.locator("strong").filter({ hasText: new RegExp(`^${title}$`) }) }).first().click();
 
 type Task = { id: string; label: string; query: string; /** cliques que valem navegando (a busca cobre o resto) */ max?: number; browse: (p: Page) => Promise<void>; check: (p: Page) => Promise<void> };
 const TASKS: Task[] = [
-  { id: "anilha", label: "Chaveiro de academia (anilha)", query: "anilha", max: 3, browse: async (p) => { await create(p); await card(p, "Chaveiro"); await variant(p, "Anilha").click(); }, check: (p) => expect(variant(p, "Anilha")).toHaveAttribute("aria-pressed", "true") },
+  { id: "anilha", label: "Chaveiro de academia (anilha)", query: "anilha", max: 4, browse: async (p) => { await create(p); await topic(p, "Chaveiros"); await card(p, "Chaveiro"); await variant(p, "Anilha").click(); }, check: (p) => expect(variant(p, "Anilha")).toHaveAttribute("aria-pressed", "true") },
   { id: "pix", label: "Placa Pix", query: "placa pix", browse: (p) => shortcut(p, "Placa Pix"), check: (p) => expect(variant(p, "Pix")).toHaveAttribute("aria-pressed", "true") },
   { id: "litofania", label: "Litofania (foto que acende)", query: "litofania", browse: (p) => shortcut(p, "Litofania"), check: (p) => h1(p, "Litofania") },
-  { id: "dividir", label: "Dividir um STL grande", query: "dividir stl", browse: async (p) => { await create(p); await card(p, "Dividir peça grande"); }, check: (p) => h1(p, "Dividir peça grande") },
+  { id: "dividir", label: "Dividir um STL grande", query: "dividir stl", max: 3, browse: async (p) => { await create(p); await topic(p, "Ferramentas"); await card(p, "Dividir peça grande"); }, check: (p) => h1(p, "Dividir peça grande") },
   { id: "topo", label: "Topo de bolo", query: "topo de bolo", browse: (p) => shortcut(p, "Topo de bolo"), check: (p) => expect(model(p, "Topo de bolo")).toBeVisible() },
   { id: "nome", label: "Chaveiro com nome", query: "chaveiro com nome", browse: (p) => shortcut(p, "Chaveiro com nome"), check: (p) => h1(p, "Chaveiros") },
-  { id: "termo", label: "Caixinha termoformada", query: "caixinha termoformada", browse: async (p) => { await create(p); await card(p, "Caixinha termoformada"); }, check: (p) => h1(p, "Caixinha termoformada") },
+  { id: "termo", label: "Caixinha termoformada", query: "caixinha termoformada", max: 3, browse: async (p) => { await create(p); await topic(p, "Presentes e lembrancinhas"); await card(p, "Caixinha termoformada"); }, check: (p) => h1(p, "Caixinha termoformada") },
   { id: "medalha", label: "Medalha", query: "medalha", browse: (p) => shortcut(p, "Medalha"), check: (p) => h1(p, "Medalhas") },
   { id: "biscoito", label: "Cortador de biscoito", query: "cortador de biscoito", browse: (p) => shortcut(p, "Cortador de biscoito"), check: (p) => h1(p, "Cortador de biscoito") },
   { id: "preco", label: "Calcular preço", query: "calcular preço", browse: (p) => shortcut(p, "Calcular preço"), check: (p) => h1(p, "Calculadora de preço") },

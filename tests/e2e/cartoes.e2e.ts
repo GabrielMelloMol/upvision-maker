@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, go, openApp, test } from "./tauri";
+import { expect, go, openApp, test, topic } from "./tauri";
 
 /** Os cartões de família da Criar e da galeria, os resultados da busca e do ⌘K têm que abrir o modelo daquele cartão. */
 const model = (page: Page) => page.locator("[data-model]");
@@ -9,6 +9,7 @@ test("Criar: cada cartão de produto abre o modelo ou a ferramenta do próprio c
   test.setTimeout(10 * 60_000);
   await openApp(page);
   await go(page, "Criar");
+  await topic(page, "Ver tudo"); // a Criar abre na vitrine (#332) e depois volta para a mesma vista
   const cards = page.locator(".create-products a");
   await expect(cards.first()).toBeVisible();
   const total = await cards.count();
@@ -114,7 +115,7 @@ const OCASIOES: [Date, string][] = [
   [new Date(2026, 6, 20, 10), "Dia dos Pais"], [new Date(2026, 9, 5, 10), "Dia das Crianças"], [new Date(2026, 11, 1, 10), "Natal"],
 ];
 for (const [date, nome] of OCASIOES)
-  for (const onde of ["Início", "Criar"] as const)
+  for (const onde of ["Início"] as const) // na Criar a ocasião fica nos chips (#332), testados em "cada resultado de ocasião"
     test(`cartão da ocasião ${nome} (${onde}) abre a Criar na coleção e um modelo dela`, async ({ page }) => {
       await page.clock.setFixedTime(date);
       await openApp(page);
@@ -161,7 +162,7 @@ test("Veja também e atalhos das famílias: cada um abre o destino do próprio r
   for (const family of ["keychain", "counterPlate", "stamps", "cutters", "gridfinity"]) {
     await go(page, "Criar");
     await page.getByRole("searchbox", { name: "O que você quer criar?" }).fill("");
-    await page.getByRole("group", { name: "Categoria" }).getByRole("button", { name: "Tudo", exact: true }).click();
+    await topic(page, "Ver tudo");
     await page.locator(`.create-products a[data-product="${family}"]`).click();
     await model(page).first().waitFor();
     const n = await page.locator(".model-variant-tool").count();

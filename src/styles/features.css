@@ -231,18 +231,11 @@ g:hover > .viz-hit { fill: var(--fill); }
 .create-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 .create-search { width: min(480px, 100%); } /* cabe o exemplo da busca inteiro (#250) e o atalho Meus projetos na mesma linha */
 .create-tools, .create-models { list-style: none; margin: 0; padding: 0; display: grid; }
-.create-tools { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px var(--space-4); }
-.create-tools a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2); border-radius: var(--r); color: inherit; text-decoration: none; transition: background var(--dur-fast) ease; }
-.create-tools a > svg { flex: none; box-sizing: content-box; width: 20px; height: 20px; padding: 8px; border-radius: var(--r-sm); background: var(--fill); color: var(--text); stroke-width: 1.75; }
-.create-tools a > span { display: grid; min-width: 0; }
-.create-tools strong { font-size: var(--text-md); font-weight: 600; }
-.create-tools small { font-size: var(--text-sm); color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } /* 2 linhas: dá para ler (polimento) */
 .create-models { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: var(--space-4) var(--space-3); }
 .create-models a { display: grid; gap: var(--space-2); color: inherit; text-decoration: none; font-size: var(--text-sm); border-radius: var(--r); }
 .create-models .model-thumb { display: grid; place-items: center; color: var(--thumb-ink); aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r); background: var(--thumb-bg); box-shadow: inset 0 0 0 0.5px var(--border); }
 .create-models img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur) var(--ease-out); }
 .create-models strong { font-weight: 500; padding: 0 2px; }
-.create-tools a:hover, .create-tools a:focus-visible { background: var(--fill); }
 .create-models a:hover img { transform: scale(1.04); }
 .create-empty { margin-top: var(--space-8); }
 /* Criar (#250): cartões de produto com foto, o que resolve e quantos tipos; abas por categoria; filtros recolhidos */
@@ -255,8 +248,32 @@ g:hover > .viz-hit { fill: var(--fill); }
 .create-products .ams-need { font-weight: 500; padding: 0; margin: 0; }
 .create-products a:hover .model-thumb, .create-products a:focus-visible .model-thumb { box-shadow: 0 0 0 2px var(--accent); }
 .create-products a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+/* Ferramentas em cartão como os produtos (#332): print do resultado ou o ícone grande no lugar da foto */
+.create-tools { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.create-tools .model-thumb { aspect-ratio: 2 / 1; } /* sem print, só o ícone: cartão mais baixo */
+.create .back-to-create { margin: var(--space-3) 0 0; }
+.create-tools a, .create-topics button { align-content: start; }
+.create-tools .model-thumb > svg, .create-topics .model-thumb > svg { width: 40px; height: 40px; stroke-width: 1.5; color: var(--accent-text, var(--accent)); }
+/* sem foto: fundo azul bem claro da marca no lugar do cinza de estúdio (que no escuro vira um bloco claro) */
+.create-tools .thumb-icon, .create-topics .topic-icons { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--accent) 22%, var(--border)); }
+.create-tools strong, .create-topics strong { font-size: var(--text-md); font-weight: 600; }
+.create-tools .product-blurb, .create-topics .product-blurb { color: var(--text); opacity: 0.78; padding: 0 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.create-tools a:hover .model-thumb, .create-tools a:focus-visible .model-thumb, .create-topics button:hover .model-thumb, .create-topics button:focus-visible .model-thumb { box-shadow: 0 0 0 2px var(--accent); }
+.create-tools a:focus-visible, .create-topics button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+/* Vitrine de assuntos (#332): sempre 5 por linha (2 linhas de 10), cabe sem rolar da janela padrão (1200×800) ao notebook de 1366×768 */
+.create-topics { margin-top: var(--space-5); grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) { .create-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.create-topics button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: var(--space-1); font-size: var(--text-sm); border-radius: var(--r); }
+.create-topics .product-meta { color: var(--muted); padding: 0 2px; font-weight: 600; }
+.create-topics button:hover img { transform: scale(1.04); }
+/* Ferramentas e Não achou?: os ícones das ferramentas em grade; Ver tudo: 4 fotos de produtos */
+.create-topics .topic-icons { grid-template-columns: repeat(2, auto); place-content: center; gap: var(--space-3); }
+.create-topics .topic-icons:has(> svg:nth-child(3):last-child) { grid-template-columns: repeat(3, auto); } /* 3 ícones numa linha só */
+.create-topics .topic-icons > svg { box-sizing: content-box; width: 22px; height: 22px; padding: 11px; border-radius: var(--r); background: var(--surface); color: var(--accent-text, var(--accent)); stroke-width: 1.6; box-shadow: 0 0 0 0.5px var(--border); }
+.create-topics .topic-collage { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; place-items: stretch; }
+.create-topics .topic-collage img { min-height: 0; }
 .create-tabs { margin-top: var(--space-4); }
-/* "Do seu arquivo" e "Não achou?" seguem as categorias; em 1280 px não cabem na mesma linha e a quebra fica alinhada à esquerda */
+/* "Ferramentas", "Não achou?" e "Ver tudo" seguem as categorias; em 1280 px não cabem na mesma linha e a quebra fica alinhada à esquerda */
 .create-occasions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
 .create-occasions > .muted { font-size: var(--text-sm); font-weight: 600; }
 .create-occasions .chips button { min-height: 24px; padding: 0 10px; }

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, go, openApp, settleColors, test } from "./tauri";
 
-/** Cartão da ocasião ("Para o Dia das Crianças, faltam 3 dias") com espaço do que vem antes e depois, na Início e na Criar. */
+/** Cartão da ocasião ("Para o Dia das Crianças, faltam 3 dias") com espaço do que vem antes e depois, na Início (na Criar a data fica nos chips, #332). */
 const gap = (page: Page, above: string, below: string) =>
   page.evaluate(([a, b]) => document.querySelector(b)!.getBoundingClientRect().top - document.querySelector(a)!.getBoundingClientRect().bottom, [above, below]);
 
@@ -29,8 +29,6 @@ for (const scheme of ["light", "dark"] as const)
       expect(axeHome.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 
       await go(page, "Criar");
-      await expect(page.locator(".create > .occasion-card")).toContainText("faltam 3 dias");
-      expect(await gap(page, ".create > h1", ".create > .occasion-card")).toBeGreaterThanOrEqual(12);
-      expect(await gap(page, ".create > .occasion-card", ".create-filters")).toBeGreaterThanOrEqual(12);
+      await expect(page.getByRole("group", { name: "Ocasião" })).toBeVisible();
       expect(await page.evaluate(() => document.scrollingElement!.scrollWidth > document.scrollingElement!.clientWidth + 1)).toBe(false);
     });

@@ -76,9 +76,12 @@ export const FILE_TOOL_GROUPS: { id: "image" | "files" | "help"; title: string; 
 ];
 export const FILE_TOOLS = FILE_TOOL_GROUPS.flatMap((g) => g.pages);
 
-/** As abas da Criar: "Tudo", uma por categoria de produto, e as duas de ferramentas. Todo produto e toda ferramenta cai em uma delas. */
-export type Tab = "all" | Category | "file" | "help";
-export const TABS: (readonly [Tab, string])[] = [["all", "Tudo"], ...CATEGORIES.map(([c, label]) => [c, label] as const), ["file", "Do seu arquivo"], ["help", "Não achou?"]];
+/**
+ * Os assuntos da Criar (#332): a vitrine ("start") abre primeiro; dela se escolhe uma categoria de produto, as Ferramentas,
+ * o "Não achou?" ou "Ver tudo" (a lista inteira). Todo produto e toda ferramenta cai em um assunto.
+ */
+export type Tab = "start" | "all" | Category | "file" | "help";
+export const TABS: (readonly [Exclude<Tab, "start">, string])[] = [...CATEGORIES.map(([c, label]) => [c, label] as const), ["file", "Ferramentas"], ["help", "Não achou?"], ["all", "Ver tudo"]];
 
 /** A família vira produto: atalhos "primeiro" antes das variações e os outros depois (a ordem do seletor de variação). */
 function ofFamily(f: Family): Product {

@@ -1,4 +1,4 @@
-import { expect, go, openApp, pickModel, test } from "./tauri";
+import { expect, go, openApp, pickModel, test, topic } from "./tauri";
 
 test("onde fica: o ⌘K acha os Modelos prontos pelo nome que a vendedora usa e abre já no modelo", async ({ page }) => {
   await openApp(page);
@@ -54,9 +54,8 @@ test("onde fica: Presentes, Casa e decoração e Organização e utilidades sepa
   await go(page, "Criar");
   const tabs = page.getByRole("group", { name: "Categoria" });
   const cards = page.locator(".create-products a strong");
-  await expect(tabs.getByRole("button")).toHaveText(["Tudo", "Chaveiros", "Placas", "Presentes e lembrancinhas", "Festa e esporte", "Casa e decoração", "Organização e utilidades", "Cozinha", "Do seu arquivo", "Não achou?"]);
-
-  await tabs.getByRole("button", { name: "Presentes e lembrancinhas" }).click();
+  await topic(page, "Presentes e lembrancinhas"); // da vitrine (#332); dentro do assunto, os chips levam aos outros
+  await expect(tabs.getByRole("button")).toHaveText(["Chaveiros", "Placas", "Presentes e lembrancinhas", "Festa e esporte", "Casa e decoração", "Organização e utilidades", "Cozinha", "Ferramentas", "Não achou?", "Ver tudo"]);
   await expect(cards).toHaveText(["Mapa estelar", "Cartão de música", "Lembrancinhas", "Kits de montar", "Porta-copos", "Marca-página", "Canopla de microfone", "Caixinha termoformada", "Pote, cesto e pulseira termoformados", "Pixel art e mosaico"]);
   await page.locator(".create-products a", { hasText: "Lembrancinhas" }).click();
   await expect(page.getByRole("group", { name: "Variação" }).getByRole("button", { name: "Cumbuca" })).toBeVisible();
